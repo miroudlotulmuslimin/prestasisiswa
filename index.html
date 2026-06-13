@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Nilai & Ranking Siswa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0fdf4;
+        }
+        .font-fun {
+            font-family: 'Fredoka', sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <header class="bg-gradient-to-r from-green-500 via-green-600 to-emerald-600 text-white py-8 px-4 rounded-b-[2.5rem] shadow-lg text-center relative overflow-hidden">
+        <div class="absolute -top-10 -left-10 w-32 h-32 bg-yellow-300 opacity-20 rounded-full blur-xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full blur-lg"></div>
+        
+        <h1 class="font-fun text-3xl md:text-4xl font-bold mb-2 drop-shadow-md">🌟 Prestasi Siswa MI MA'ARIF TERPADU ROUDLOTUL MUSLIMIN 🌟</h1>
+        <p class="text-green-100 text-sm md:text-base max-w-md mx-auto font-medium">Lihat nilai rapot dan ranking rahasiamu dengan seru dan mudah!</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-6">
+        
+        <div class="flex justify-center gap-2 mb-6 bg-green-200/50 p-1.5 rounded-2xl max-w-md mx-auto">
+            <button id="tab-cari" onclick="switchTab('cari')" class="flex-1 py-2.5 px-4 rounded-xl font-fun font-semibold text-sm transition-all bg-white text-green-700 shadow-sm">
+                🎯 Cari Nilai Individu
+            </button>
+            <button id="tab-ranking" onclick="switchTab('ranking')" class="flex-1 py-2.5 px-4 rounded-xl font-fun font-semibold text-sm transition-all text-green-700 hover:bg-white/50">
+                👑 Lihat Ranking Kelas
+            </button>
+        </div>
+        
+        <div class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border-4 border-yellow-300">
+            
+            <div id="panel-cari" class="block">
+                <h2 class="font-fun text-xl md:text-2xl text-green-700 font-semibold mb-6 flex items-center gap-2 justify-center md:justify-start">
+                    🔍 Cari Nilai Kamu Di Sini
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div class="w-full">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Kelas :</label>
+                        <select id="select-kelas" onchange="updateDaftarNama()" class="w-full bg-green-50 border-2 border-green-200 text-gray-700 py-3 px-4 rounded-2xl focus:outline-none focus:border-green-500 font-medium cursor-pointer transition-all">
+                            <option value="">-- Pilih Kelas --</option>
+                            <option value="Kelas 1">Kelas 1</option>
+                            <option value="Kelas 2">Kelas 2</option>
+                            <option value="Kelas 3">Kelas 3</option>
+                            <option value="Kelas 4">Kelas 4</option>
+                            <option value="Kelas 5">Kelas 5</option>
+                        </select>
+                    </div>
+                    <div class="w-full">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Nama Siswa :</label>
+                        <select id="select-nama" disabled class="w-full bg-gray-50 border-2 border-gray-200 text-gray-400 py-3 px-4 rounded-2xl focus:outline-none focus:border-green-500 font-medium cursor-pointer transition-all">
+                            <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 justify-end border-t pt-4 border-gray-100">
+                    <button onclick="resetPencarian()" class="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold rounded-2xl transition-all">Reset</button>
+                    <button onclick="tampilkanNilai()" class="w-full sm:w-auto px-8 py-3 bg-gradient-to-r from-yellow-400 to-amber-400 hover:from-yellow-500 hover:to-amber-500 text-green-950 font-bold font-fun text-lg rounded-2xl shadow-md transform hover:scale-[1.02] transition-all">Lihat Nilai Saya! 🚀</button>
+                </div>
+            </div>
+
+            <div id="panel-ranking" class="hidden">
+                <h2 class="font-fun text-xl md:text-2xl text-green-700 font-semibold mb-6 flex items-center gap-2 justify-center md:justify-start">
+                    👑 Peringkat Seluruh Siswa
+                </h2>
+                <div class="mb-2">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Pilih Kelas yang Ingin Dilihat :</label>
+                    <select id="select-kelas-ranking" onchange="tampilkanSemuaRanking()" class="w-full bg-green-50 border-2 border-green-200 text-gray-700 py-3 px-4 rounded-2xl focus:outline-none focus:border-green-500 font-medium cursor-pointer transition-all">
+                        <option value="">-- Pilih Kelas --</option>
+                        <option value="Kelas 1">Kelas 1</option>
+                        <option value="Kelas 2">Kelas 2</option>
+                        <option value="Kelas 3">Kelas 3</option>
+                        <option value="Kelas 4">Kelas 4</option>
+                        <option value="Kelas 5">Kelas 5</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="hasil-container" class="hidden mt-8 transition-all duration-500">
+            <div class="bg-gradient-to-br from-yellow-100 via-amber-50 to-white border-4 border-yellow-400 rounded-3xl p-6 shadow-lg mb-6 relative overflow-hidden">
+                <div class="absolute right-4 top-4 text-6xl opacity-20 pointer-events-none">👑</div>
+                <div class="text-center md:text-left">
+                    <span id="badge-kelas" class="inline-block bg-green-600 text-white font-fun text-xs font-semibold px-3 py-1 rounded-full uppercase mb-2">KELAS X</span>
+                    <h3 id="hasil-nama" class="font-fun text-2xl md:text-3xl text-green-800 font-bold mb-4">Nama Siswa</h3>
+                    <div class="grid grid-cols-2 gap-4 max-w-md mx-auto md:mx-0">
+                        <div class="bg-white p-4 rounded-2xl border-2 border-yellow-300 text-center">
+                            <p class="text-xs text-gray-500 font-medium uppercase">Total Jumlah Nilai</p>
+                            <p id="hasil-jumlah" class="text-2xl font-bold text-emerald-600 font-fun">0000</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border-2 border-yellow-400 text-center">
+                            <p class="text-xs text-gray-500 font-medium uppercase">Peringkat / Rank</p>
+                            <p id="hasil-rank" class="text-2xl font-bold text-amber-600 font-fun">#0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-6 shadow-lg border-2 border-green-100">
+                <h4 class="font-fun text-lg text-green-700 font-semibold mb-4 border-b pb-2">📋 Rincian Nilai Mata Pelajaran</h4>
+                <div id="wrapper-nilai" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+        </div>
+
+        <div id="ranking-container" class="hidden mt-8 bg-white rounded-3xl p-6 shadow-lg border-2 border-yellow-200 overflow-hidden">
+            <h3 id="judul-tabel-ranking" class="font-fun text-xl text-green-800 font-bold mb-4 text-center md:text-left">👑 Papan Peringkat</h3>
+            <div class="overflow-x-auto rounded-2xl border border-gray-100">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gradient-to-r from-green-600 to-emerald-600 text-white font-fun text-sm">
+                            <th class="py-3.5 px-4 text-center w-20">Rank</th>
+                            <th class="py-3.5 px-4">Nama Siswa</th>
+                            <th class="py-3.5 px-4 text-center w-32">Total Nilai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel-ranking-body" class="text-gray-700 text-sm font-medium divide-y divide-gray-100">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="empty-state" class="mt-12 text-center text-gray-400 px-4">
+            <div class="text-7xl mb-3 opacity-60">🏫</div>
+            <p class="font-medium text-gray-500">Silakan pilih menu di atas dan tentukan kelasmu untuk melihat hasil.</p>
+        </div>
+
+    </main>
+
+    <footer class="mt-16 text-center text-xs text-gray-400 font-medium">
+        &copy; 2026 Aplikasi Legger Nilai Mandiri &bull; Didesain dengan penuh kegembiraan ✨
+    </footer>
+
+    <script>
+        // Database lengkap (Sama persis seperti data Excel Anda tanpa terlewat)
+        const databaseSiswa = {
+            "Kelas 1": [
+                { "nama": "AFLAH KASIM MAULA", "jumlah": 1007, "rank": 14, "nilai": { "Qur'an Hadist": 88, "Akidah Akhlak": 70, "Fikih": 74, "Bahasa Arab": 79, "Pendidikan Pancasila": 78, "Bahasa Indonesia": 79, "Matematika": 82, "PJOK": 90, "Seni Rupa": 72, "Bahasa Inggris": 73, "Bahasa Jawa": 77, "BTA": 75, "Yanbu'a": 70 } },
+                { "nama": "AHMAD RIZKI AMRULLAH", "jumlah": 1022, "rank": 13, "nilai": { "Qur'an Hadist": 86, "Akidah Akhlak": 77, "Fikih": 82, "Bahasa Arab": 81, "Pendidikan Pancasila": 82, "Bahasa Indonesia": 80, "Matematika": 74, "PJOK": 83, "Seni Rupa": 72, "Bahasa Inggris": 74, "Bahasa Jawa": 74, "BTA": 80, "Yanbu'a": 77 } },
+                { "nama": "CIESHA MICHAYLA ROSSA", "jumlah": 1148, "rank": 6, "nilai": { "Qur'an Hadist": 100, "Akidah Akhlak": 85, "Fikih": 89, "Bahasa Arab": 85, "Pendidikan Pancasila": 89, "Bahasa Indonesia": 93, "Matematika": 85, "PJOK": 83, "Seni Rupa": 83, "Bahasa Inggris": 85, "Bahasa Jawa": 83, "BTA": 99, "Yanbu'a": 89 } },
+                { "nama": "FURHAN TAQY FANQIYAAD", "jumlah": 1225, "rank": 1, "nilai": { "Qur'an Hadist": 95, "Akidah Akhlak": 97, "Fikih": 97, "Bahasa Arab": 94, "Pendidikan Pancasila": 97, "Bahasa Indonesia": 94, "Matematika": 98, "PJOK": 94, "Seni Rupa": 84, "Bahasa Inggris": 97, "Bahasa Jawa": 88, "BTA": 99, "Yanbu'a": 91 } },
+                { "nama": "GITA MAULIDIYA PUTRI", "jumlah": 1224, "rank": 2, "nilai": { "Qur'an Hadist": 98, "Akidah Akhlak": 98, "Fikih": 97, "Bahasa Arab": 95, "Pendidikan Pancasila": 98, "Bahasa Indonesia": 92, "Matematika": 92, "PJOK": 93, "Seni Rupa": 83, "Bahasa Inggris": 96, "Bahasa Jawa": 92, "BTA": 99, "Yanbu'a": 91 } },
+                { "nama": "GLADISYA NAURA", "jumlah": 1067, "rank": 11, "nilai": { "Qur'an Hadist": 86, "Akidah Akhlak": 85, "Fikih": 90, "Bahasa Arab": 87, "Pendidikan Pancasila": 75, "Bahasa Indonesia": 82, "Matematika": 87, "PJOK": 82, "Seni Rupa": 73, "Bahasa Inggris": 75, "Bahasa Jawa": 74, "BTA": 88, "Yanbu'a": 83 } },
+                { "nama": "MUHAMMAD AJIR ALGIFARI", "jumlah": 1093, "rank": 10, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 82, "Fikih": 89, "Bahasa Arab": 87, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 87, "Matematika": 82, "PJOK": 87, "Seni Rupa": 75, "Bahasa Inggris": 79, "Bahasa Jawa": 79, "BTA": 95, "Yanbu'a": 86 } },
+                { "nama": "MUHAMMAD ALBY GUFRON WIJAYA", "jumlah": 981, "rank": 15, "nilai": { "Qur'an Hadist": 74, "Akidah Akhlak": 74, "Fikih": 83, "Bahasa Arab": 81, "Pendidikan Pancasila": 70, "Bahasa Indonesia": 72, "Matematika": 71, "PJOK": 79, "Seni Rupa": 71, "Bahasa Inggris": 71, "Bahasa Jawa": 70, "BTA": 88, "Yanbu'a": 77 } },
+                { "nama": "MUHAMMAD ATHOILLAH EL CHASIV", "jumlah": 1119, "rank": 9, "nilai": { "Qur'an Hadist": 90, "Akidah Akhlak": 78, "Fikih": 86, "Bahasa Arab": 82, "Pendidikan Pancasila": 91, "Bahasa Indonesia": 90, "Matematika": 83, "PJOK": 89, "Seni Rupa": 75, "Bahasa Inggris": 90, "Bahasa Jawa": 86, "BTA": 95, "Yanbu'a": 84 } },
+                { "nama": "MUHAMMAD AZRIL ALFARIQ", "jumlah": 1141, "rank": 7, "nilai": { "Qur'an Hadist": 93, "Akidah Akhlak": 83, "Fikih": 89, "Bahasa Arab": 94, "Pendidikan Pancasila": 85, "Bahasa Indonesia": 88, "Matematika": 89, "PJOK": 91, "Seni Rupa": 76, "Bahasa Inggris": 87, "Bahasa Jawa": 87, "BTA": 99, "Yanbu'a": 80 } },
+                { "nama": "MUHAMMAD WILDAN KHOZIINUL ASROR", "jumlah": 1039, "rank": 12, "nilai": { "Qur'an Hadist": 81, "Akidah Akhlak": 71, "Fikih": 71, "Bahasa Arab": 84, "Pendidikan Pancasila": 83, "Bahasa Indonesia": 85, "Matematika": 86, "PJOK": 90, "Seni Rupa": 81, "Bahasa Inggris": 75, "Bahasa Jawa": 80, "BTA": 74, "Yanbu'a": 78 } },
+                { "nama": "NAURA DWI APRILIA", "jumlah": 1169, "rank": 4, "nilai": { "Qur'an Hadist": 90, "Akidah Akhlak": 89, "Fikih": 90, "Bahasa Arab": 88, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 91, "Matematika": 95, "PJOK": 90, "Seni Rupa": 84, "Bahasa Inggris": 86, "Bahasa Jawa": 90, "BTA": 99, "Yanbu'a": 85 } },
+                { "nama": "NAYYARA AQILA ALFATHUNISSA", "jumlah": 1122, "rank": 8, "nilai": { "Qur'an Hadist": 95, "Akidah Akhlak": 84, "Fikih": 87, "Bahasa Arab": 85, "Pendidikan Pancasila": 87, "Bahasa Indonesia": 87, "Matematika": 87, "PJOK": 85, "Seni Rupa": 80, "Bahasa Inggris": 79, "Bahasa Jawa": 85, "BTA": 93, "Yanbu'a": 88 } },
+                { "nama": "QUUT EL-ARWACH MUHAMMAD", "jumlah": 1166, "rank": 5, "nilai": { "Qur'an Hadist": 96, "Akidah Akhlak": 86, "Fikih": 90, "Bahasa Arab": 93, "Pendidikan Pancasila": 87, "Bahasa Indonesia": 91, "Matematika": 88, "PJOK": 90, "Seni Rupa": 82, "Bahasa Inggris": 93, "Bahasa Jawa": 82, "BTA": 99, "Yanbu'a": 89 } },
+                { "nama": "ZAIDA LUBNA", "jumlah": 1197, "rank": 3, "nilai": { "Qur'an Hadist": 100, "Akidah Akhlak": 96, "Fikih": 96, "Bahasa Arab": 93, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 92, "Matematika": 91, "PJOK": 90, "Seni Rupa": 79, "Bahasa Inggris": 89, "Bahasa Jawa": 87, "BTA": 99, "Yanbu'a": 93 } }
+            ],
+            "Kelas 2": [
+                { "nama": "AFQOH ELMUTASHOWIFAH", "jumlah": 1234, "rank": 3, "nilai": { "Qur'an Hadist": 94, "Akidah Akhlak": 98, "Fikih": 99, "Bahasa Arab": 96, "Pendidikan Pancasila": 83, "Bahasa Indonesia": 93, "Matematika": 98, "PJOK": 90, "Seni Rupa": 95, "Bahasa Inggris": 96, "Bahasa Jawa": 99, "BTA": 99, "Yanbu'a": 94 } },
+                { "nama": "AHLAM FAISAL HANIF", "jumlah": 1076, "rank": 17, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 80, "Fikih": 78, "Bahasa Arab": 85, "Pendidikan Pancasila": 89, "Bahasa Indonesia": 82, "Matematika": 88, "PJOK": 86, "Seni Rupa": 86, "Bahasa Inggris": 82, "Bahasa Jawa": 77, "BTA": 85, "Yanbu'a": 80 } },
+                { "nama": "AISAH HUSAEN MUSTAFA", "jumlah": 1034, "rank": 20, "nilai": { "Qur'an Hadist": 73, "Akidah Akhlak": 77, "Fikih": 77, "Bahasa Arab": 86, "Pendidikan Pancasila": 84, "Bahasa Indonesia": 83, "Matematika": 75, "PJOK": 81, "Seni Rupa": 74, "Bahasa Inggris": 87, "Bahasa Jawa": 74, "BTA": 87, "Yanbu'a": 76 } },
+                { "nama": "ALI YAHYA", "jumlah": 1074, "rank": 19, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 79, "Fikih": 77, "Bahasa Arab": 79, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 83, "Matematika": 90, "PJOK": 85, "Seni Rupa": 89, "Bahasa Inggris": 90, "Bahasa Jawa": 86, "BTA": 80, "Yanbu'a": 77 } },
+                { "nama": "ANINDITA KEYSHA ZAHRA", "jumlah": 1141, "rank": 12, "nilai": { "Qur'an Hadist": 86, "Akidah Akhlak": 86, "Fikih": 79, "Bahasa Arab": 82, "Pendidikan Pancasila": 88, "Bahasa Indonesia": 84, "Matematika": 93, "PJOK": 88, "Seni Rupa": 95, "Bahasa Inggris": 96, "Bahasa Jawa": 98, "BTA": 83, "Yanbu'a": 83 } },
+                { "nama": "ASHFA AL ASHFIYAA", "jumlah": 1210, "rank": 7, "nilai": { "Qur'an Hadist": 91, "Akidah Akhlak": 91, "Fikih": 94, "Bahasa Arab": 94, "Pendidikan Pancasila": 88, "Bahasa Indonesia": 87, "Matematika": 100, "PJOK": 90, "Seni Rupa": 94, "Bahasa Inggris": 97, "Bahasa Jawa": 100, "BTA": 94, "Yanbu'a": 90 } },
+                { "nama": "AZKAL AZKIYAA MOECHAMMAD", "jumlah": 1208, "rank": 8, "nilai": { "Qur'an Hadist": 91, "Akidah Akhlak": 94, "Fikih": 95, "Bahasa Arab": 94, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 89, "Matematika": 100, "PJOK": 89, "Seni Rupa": 90, "Bahasa Inggris": 96, "Bahasa Jawa": 93, "BTA": 96, "Yanbu'a": 95 } },
+                { "nama": "AZZAHRA SANTYA ARDININGRUM", "jumlah": 1215, "rank": 6, "nilai": { "Qur'an Hadist": 95, "Akidah Akhlak": 97, "Fikih": 97, "Bahasa Arab": 93, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 89, "Matematika": 97, "PJOK": 88, "Seni Rupa": 95, "Bahasa Inggris": 98, "Bahasa Jawa": 96, "BTA": 90, "Yanbu'a": 94 } },
+                { "nama": "BILQIS NAYLA RIFDA", "jumlah": 1136, "rank": 13, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 81, "Fikih": 92, "Bahasa Arab": 93, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 87, "Matematika": 87, "PJOK": 87, "Seni Rupa": 91, "Bahasa Inggris": 90, "Bahasa Jawa": 91, "BTA": 94, "Yanbu'a": 80 } },
+                { "nama": "DAKHLYYA SAILINA", "jumlah": 1236, "rank": 2, "nilai": { "Qur'an Hadist": 94, "Akidah Akhlak": 90, "Fikih": 99, "Bahasa Arab": 97, "Pendidikan Pancasila": 87, "Bahasa Indonesia": 94, "Matematika": 97, "PJOK": 90, "Seni Rupa": 94, "Bahasa Inggris": 99, "Bahasa Jawa": 100, "BTA": 99, "Yanbu'a": 96 } },
+                { "nama": "FARZANA AZZAHRA ALFATHUNISSA IRAWAN", "jumlah": 1238, "rank": 1, "nilai": { "Qur'an Hadist": 94, "Akidah Akhlak": 96, "Fikih": 98, "Bahasa Arab": 96, "Pendidikan Pancasila": 88, "Bahasa Indonesia": 94, "Matematika": 99, "PJOK": 89, "Seni Rupa": 92, "Bahasa Inggris": 98, "Bahasa Jawa": 99, "BTA": 98, "Yanbu'a": 97 } },
+                { "nama": "HILMA AZZABIRA", "jumlah": 1231, "rank": 4, "nilai": { "Qur'an Hadist": 95, "Akidah Akhlak": 94, "Fikih": 98, "Bahasa Arab": 95, "Pendidikan Pancasila": 89, "Bahasa Indonesia": 92, "Matematika": 98, "PJOK": 90, "Seni Rupa": 93, "Bahasa Inggris": 96, "Navigasi": 97, "BTA": 97, "Yanbu'a": 97 } },
+                { "nama": "KEYSHA NABILA PUTRI", "jumlah": 1104, "rank": 16, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 76, "Fikih": 80, "Bahasa Arab": 89, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 82, "Matematika": 88, "PJOK": 87, "Seni Rupa": 88, "Bahasa Inggris": 90, "Bahasa Jawa": 90, "BTA": 91, "Yanbu'a": 80 } },
+                { "nama": "LINDA BILLIHYATI LUTFIYAH", "jumlah": 1131, "rank": 14, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 84, "Fikih": 85, "Bahasa Arab": 92, "Pendidikan Pancasila": 88, "Bahasa Indonesia": 84, "Matematika": 94, "PJOK": 88, "Seni Rupa": 89, "Bahasa Inggris": 89, "Bahasa Jawa": 84, "BTA": 92, "Yanbu'a": 84 } },
+                { "nama": "MA'ADINUL CHIKMAH", "jumlah": 1166, "rank": 10, "nilai": { "Qur'an Hadist": 86, "Akidah Akhlak": 95, "Fikih": 84, "Bahasa Arab": 96, "Pendidikan Pancasila": 90, "Bahasa Indonesia": 84, "Matematika": 94, "PJOK": 86, "Seni Rupa": 84, "Bahasa Inggris": 90, "Bahasa Jawa": 89, "BTA": 97, "Yanbu'a": 91 } },
+                { "nama": "MUHAMMAD IRSYA MAULANA", "jumlah": 1175, "rank": 9, "nilai": { "Qur'an Hadist": 87, "Akidah Akhlak": 89, "Fikih": 91, "Bahasa Arab": 87, "Pendidikan Pancasila": 87, "Bahasa Indonesia": 86, "Matematika": 97, "PJOK": 88, "Seni Rupa": 93, "Bahasa Inggris": 96, "Bahasa Jawa": 99, "BTA": 91, "Yanbu'a": 84 } },
+                { "nama": "MUHAMMAD LUTFI FAIS", "jumlah": 1147, "rank": 11, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 82, "Fikih": 93, "Bahasa Arab": 92, "Pendidikan Pancasila": 84, "Bahasa Indonesia": 89, "Matematika": 92, "PJOK": 88, "Seni Rupa": 82, "Bahasa Inggris": 89, "Bahasa Jawa": 91, "BTA": 94, "Yanbu'a": 87 } },
+                { "nama": "MUHAMMAD RIZQI PRATAMA", "jumlah": 1020, "rank": 21, "nilai": { "Qur'an Hadist": 74, "Akidah Akhlak": 76, "Fikih": 75, "Bahasa Arab": 75, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 82, "Matematika": 82, "PJOK": 86, "Seni Rupa": 78, "Bahasa Inggris": 85, "Bahasa Jawa": 72, "BTA": 80, "Yanbu'a": 75 } },
+                { "nama": "MUHAMMAD SYAFA TRI SAPUTRA", "jumlah": 1076, "rank": 17, "nilai": { "Qur'an Hadist": 76, "Akidah Akhlak": 81, "Fikih": 75, "Bahasa Arab": 78, "Pendidikan Pancasila": 83, "Bahasa Indonesia": 82, "Matematika": 91, "PJOK": 87, "Seni Rupa": 88, "Bahasa Inggris": 85, "Bahasa Jawa": 85, "BTA": 88, "Yanbu'a": 77 } },
+                { "nama": "NAFLA MAULIDINA YASMIN AZZAROH", "jumlah": 1131, "rank": 14, "nilai": { "Qur'an Hadist": 80, "Akidah Akhlak": 88, "Fikih": 88, "Bahasa Arab": 82, "Pendidikan Pancasila": 87, "Bahasa Indonesia": 85, "Matematika": 91, "PJOK": 87, "Seni Rupa": 91, "Bahasa Inggris": 91, "Bahasa Jawa": 94, "BTA": 87, "Yanbu'a": 80 } },
+                { "nama": "ZULFATUL AULIYA'", "jumlah": 1220, "rank": 5, "nilai": { "Qur'an Hadist": 92, "Akidah Akhlak": 95, "Fikih": 91, "Bahasa Arab": 97, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 93, "Matematika": 97, "PJOK": 89, "Seni Rupa": 95, "Bahasa Inggris": 97, "Bahasa Jawa": 94, "BTA": 99, "Yanbu'a": 95 } }
+            ],
+            "Kelas 3": [
+                { "nama": "ABELLIA KEISHA ZAHRA", "jumlah": 1175, "rank": 20, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 78, "Fikih": 85, "SKI": 79, "Bahasa Arab": 73, "Pendidikan Pancasila": 74, "Bahasa Indonesia": 77, "Matematika": 77, "IPAS": 77, "PJOK": 79, "Seni Rupa": 77, "Bahasa Inggris": 79, "Bahasa Jawa": 78, "BTA": 82, "Yanbu'a": 83 } },
+                { "nama": "ADHWA SALSABILA", "jumlah": 1280, "rank": 8, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 80, "Fikih": 84, "SKI": 83, "Bahasa Arab": 88, "Pendidikan Pancasila": 89, "Bahasa Indonesia": 78, "Matematika": 91, "IPAS": 85, "PJOK": 83, "Seni Rupa": 79, "Bahasa Inggris": 96, "Bahasa Jawa": 84, "BTA": 88, "Yanbu'a": 88 } },
+                { "nama": "ADISTIA INDIRA KAMANIA", "jumlah": 1333, "rank": 4, "nilai": { "Qur'an Hadist": 95, "Akidah Akhlak": 88, "Fikih": 87, "SKI": 85, "Bahasa Arab": 95, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 85, "Matematika": 94, "IPAS": 86, "PJOK": 82, "Seni Rupa": 83, "Bahasa Inggris": 100, "Bahasa Jawa": 82, "BTA": 90, "Yanbu'a": 89 } },
+                { "nama": "ALIF HAFIZH", "jumlah": 1193, "rank": 17, "nilai": { "Qur'an Hadist": 82, "Akidah Akhlak": 77, "Fikih": 80, "SKI": 80, "Bahasa Arab": 84, "Pendidikan Pancasila": 79, "Bahasa Indonesia": 73, "Matematika": 84, "IPAS": 74, "PJOK": 81, "Seni Rupa": 78, "Bahasa Inggris": 82, "Bahasa Jawa": 77, "BTA": 83, "Yanbu'a": 79 } },
+                { "nama": "ASSYFA PUTRI AURA ZASKIA", "jumlah": 1236, "rank": 12, "nilai": { "Qur'an Hadist": 81, "Akidah Akhlak": 79, "Fikih": 84, "SKI": 82, "Bahasa Arab": 80, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 78, "Matematika": 90, "IPAS": 79, "PJOK": 82, "Seni Rupa": 83, "Bahasa Inggris": 86, "Bahasa Jawa": 81, "BTA": 89, "Yanbu'a": 82 } },
+                { "nama": "AZKA MAULANA FADHIL", "jumlah": 1272, "rank": 9, "nilai": { "Qur'an Hadist": 90, "Akidah Akhlak": 84, "Fikih": 85, "SKI": 85, "Bahasa Arab": 91, "Pendidikan Pancasila": 89, "Bahasa Indonesia": 79, "Matematika": 88, "IPAS": 85, "PJOK": 81, "Seni Rupa": 80, "Bahasa Inggris": 80, "Bahasa Jawa": 87, "BTA": 81, "Yanbu'a": 87 } },
+                { "nama": "CHURRIYYA IQTISHODU", "jumlah": 1390, "rank": 2, "nilai": { "Qur'an Hadist": 98, "Akidah Akhlak": 95, "Fikih": 94, "SKI": 90, "Bahasa Arab": 96, "Pendidikan Pancasila": 95, "Bahasa Indonesia": 94, "Matematika": 94, "IPAS": 94, "PJOK": 81, "Seni Rupa": 88, "Bahasa Inggris": 100, "Bahasa Jawa": 89, "BTA": 90, "Yanbu'a": 92 } },
+                { "nama": "DIVA NIA ARSYI MAUIZA", "jumlah": 1232, "rank": 14, "nilai": { "Qur'an Hadist": 85, "Akidah Akhlak": 85, "Fikih": 82, "SKI": 80, "Bahasa Arab": 88, "Pendidikan Pancasila": 82, "Bahasa Indonesia": 75, "Matematika": 81, "IPAS": 76, "PJOK": 81, "Seni Rupa": 78, "Bahasa Inggris": 85, "Bahasa Jawa": 79, "BTA": 90, "Yanbu'a": 85 } },
+                { "nama": "HELEN VALENZA PURNAMA", "jumlah": 1236, "rank": 12, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 79, "Fikih": 84, "SKI": 81, "Bahasa Arab": 85, "Pendidikan Pancasila": 76, "Bahasa Indonesia": 76, "Matematika": 89, "IPAS": 78, "PJOK": 81, "Seni Rupa": 78, "Bahasa Inggris": 92, "Bahasa Jawa": 82, "BTA": 88, "Yanbu'a": 83 } },
+                { "nama": "JASMINE AULIA PUTRI", "jumlah": 1338, "rank": 3, "nilai": { "Qur'an Hadist": 91, "Akidah Akhlak": 89, "Fikih": 94, "SKI": 86, "Bahasa Arab": 93, "Pendidikan Pancasila": 93, "Bahasa Indonesia": 85, "Matematika": 91, "IPAS": 86, "PJOK": 81, "Seni Rupa": 84, "Bahasa Inggris": 97, "Bahasa Jawa": 85, "BTA": 90, "Yanbu'a": 93 } },
+                { "nama": "JOGI YUSUF MUHROMI", "jumlah": 1249, "rank": 10, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 82, "Fikih": 83, "SKI": 80, "Bahasa Arab": 80, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 84, "Matematika": 92, "IPAS": 81, "PJOK": 83, "Seni Rupa": 78, "Bahasa Inggris": 89, "Bahasa Jawa": 83, "BTA": 83, "Yanbu'a": 87 } },
+                { "nama": "KASIH NABILA", "jumlah": 1246, "rank": 11, "nilai": { "Qur'an Hadist": 85, "Akidah Akhlak": 80, "Fikih": 89, "SKI": 80, "Bahasa Arab": 85, "Pendidikan Pancasila": 85, "Bahasa Indonesia": 77, "Matematika": 84, "IPAS": 77, "PJOK": 81, "Seni Rupa": 77, "Bahasa Inggris": 84, "Bahasa Jawa": 83, "BTA": 90, "Yanbu'a": 89 } },
+                { "nama": "MAULIDA DINY ALSANA", "jumlah": 1223, "rank": 16, "nilai": { "Qur'an Hadist": 90, "Akidah Akhlak": 79, "Fikih": 86, "SKI": 82, "Bahasa Arab": 84, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 77, "Matematika": 82, "IPAS": 77, "PJOK": 82, "Seni Rupa": 76, "Bahasa Inggris": 83, "Bahasa Jawa": 80, "BTA": 82, "Yanbu'a": 83 } },
+                { "nama": "MUHAMMAD AZKA ASYANTO", "jumlah": 1175, "rank": 20, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 79, "Fikih": 76, "SKI": 79, "Bahasa Arab": 78, "Pendidikan Pancasila": 82, "Bahasa Indonesia": 77, "Matematika": 75, "IPAS": 74, "PJOK": 79, "Seni Rupa": 75, "Bahasa Inggris": 84, "Bahasa Jawa": 80, "BTA": 81, "Yanbu'a": 78 } },
+                { "nama": "MUHAMMAD FIDIAN MUSTOFA", "jumlah": 1153, "rank": 24, "nilai": { "Qur'an Hadist": 76, "Akidah Akhlak": 75, "Fikih": 79, "SKI": 78, "Bahasa Arab": 73, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 75, "Matematika": 80, "IPAS": 76, "PJOK": 80, "Seni Rupa": 75, "Bahasa Inggris": 77, "Bahasa Jawa": 72, "BTA": 81, "Yanbu'a": 75 } },
+                { "nama": "MUHAMMAD ISMAIL", "jumlah": 1166, "rank": 23, "nilai": { "Qur'an Hadist": 75, "Akidah Akhlak": 73, "Fikih": 80, "SKI": 77, "Bahasa Arab": 85, "Pendidikan Pancasila": 74, "Bahasa Indonesia": 74, "Matematika": 82, "IPAS": 72, "PJOK": 78, "Seni Rupa": 75, "Bahasa Inggris": 84, "Bahasa Jawa": 74, "BTA": 84, "Yanbu'a": 79 } },
+                { "nama": "MUHAMMAD KAFI", "jumlah": 1302, "rank": 5, "nilai": { "Qur'an Hadist": 90, "Akidah Akhlak": 84, "Fikih": 91, "SKI": 88, "Bahasa Arab": 95, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 79, "Matematika": 91, "IPAS": 83, "PJOK": 82, "Seni Rupa": 79, "Bahasa Inggris": 85, "Bahasa Jawa": 86, "BTA": 91, "Yanbu'a": 92 } },
+                { "nama": "MUHAMMAD MAULANA FALAHUDIN", "jumlah": 1232, "rank": 14, "nilai": { "Qur'an Hadist": 79, "Akidah Akhlak": 74, "Fikih": 87, "SKI": 78, "Bahasa Arab": 88, "Pendidikan Pancasila": 84, "Bahasa Indonesia": 76, "Matematika": 90, "IPAS": 78, "PJOK": 83, "Seni Rupa": 80, "Bahasa Inggris": 76, "Bahasa Jawa": 88, "BTA": 88, "Yanbu'a": 83 } },
+                { "nama": "MUNAJATI NIDASSAMA PURWA", "jumlah": 1289, "rank": 7, "nilai": { "Qur'an Hadist": 89, "Akidah Akhlak": 90, "Fikih": 94, "SKI": 84, "Bahasa Arab": 89, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 79, "Matematika": 79, "IPAS": 79, "PJOK": 83, "Seni Rupa": 84, "Bahasa Inggris": 82, "Bahasa Jawa": 86, "BTA": 91, "Yanbu'a": 88 } },
+                { "nama": "MYESA AZIZATUS SALMA", "jumlah": 1290, "rank": 6, "nilai": { "Qur'an Hadist": 88, "Akidah Akhlak": 86, "Fikih": 92, "SKI": 80, "Bahasa Arab": 92, "Pendidikan Pancasila": 90, "Bahasa Indonesia": 82, "Matematika": 92, "IPAS": 79, "PJOK": 82, "Seni Rupa": 80, "Bahasa Inggris": 92, "Bahasa Jawa": 82, "BTA": 87, "Yanbu'a": 86 } },
+                { "nama": "REVALINA SALSABILA", "jumlah": 1180, "rank": 19, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 78, "Fikih": 82, "SKI": 80, "Bahasa Arab": 77, "Pendidikan Pancasila": 76, "Bahasa Indonesia": 76, "Matematika": 86, "IPAS": 75, "PJOK": 82, "Seni Rupa": 74, "Bahasa Inggris": 74, "Bahasa Jawa": 79, "BTA": 85, "Yanbu'a": 79 } },
+                { "nama": "RIZQAH ARSYIELLA NURASYANTI", "jumlah": 1193, "rank": 17, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 81, "Fikih": 83, "SKI": 81, "Bahasa Arab": 77, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 77, "Matematika": 81, "IPAS": 74, "PJOK": 81, "Seni Rupa": 76, "Bahasa Inggris": 84, "Bahasa Jawa": 76, "BTA": 81, "Yanbu'a": 83 } },
+                { "nama": "SULTAN MUHAMMAD AL FATICH", "jumlah": 1452, "rank": 1, "nilai": { "Qur'an Hadist": 100, "Akidah Akhlak": 99, "Fikih": 95, "SKI": 92, "Bahasa Arab": 99, "Pendidikan Pancasila": 99, "Bahasa Indonesia": 99, "Matematika": 98, "IPAS": 98, "PJOK": 92, "Seni Rupa": 94, "Bahasa Inggris": 99, "Bahasa Jawa": 97, "BTA": 92, "Yanbu'a": 99 } },
+                { "nama": "USWATUN KHASANAH", "jumlah": 1169, "rank": 22, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 75, "Fikih": 85, "SKI": 79, "Bahasa Arab": 74, "Pendidikan Pancasila": 75, "Bahasa Indonesia": 74, "Matematika": 81, "IPAS": 76, "PJOK": 79, "Seni Rupa": 75, "Bahasa Inggris": 79, "Bahasa Jawa": 74, "BTA": 83, "Yanbu'a": 83 } }
+            ],
+            "Kelas 4": [
+                { "nama": "ADIBAH AILA FAIHA", "jumlah": 1351, "rank": 6, "nilai": { "Qur'an Hadist": 88, "Akidah Akhlak": 90, "Fikih": 91, "SKI": 92, "Bahasa Arab": 93, "Pendidikan Pancasila": 93, "Bahasa Indonesia": 93, "Matematika": 86, "IPAS": 91, "PJOK": 88, "Seni Rupa": 87, "Bahasa Inggris": 91, "Bahasa Jawa": 90, "Ke-NU": 82, "BTA": 96 } },
+                { "nama": "ADIBAH KHANZA DIAN AZ-ZAHRA", "jumlah": 1169, "rank": 15, "nilai": { "Qur'an Hadist": 74, "Akidah Akhlak": 76, "Fikih": 80, "SKI": 85, "Bahasa Arab": 83, "Pendidikan Pancasila": 79, "Bahasa Indonesia": 76, "Matematika": 77, "IPAS": 86, "PJOK": 77, "Seni Rupa": 77, "Bahasa Inggris": 77, "Bahasa Jawa": 76, "Ke-NU": 73, "BTA": 73 } },
+                { "nama": "ALFIN THEOPRATISTA", "jumlah": 1096, "rank": 17, "nilai": { "Qur'an Hadist": 71, "Akidah Akhlak": 71, "Fikih": 73, "SKI": 74, "Bahasa Arab": 72, "Pendidikan Pancasila": 73, "Bahasa Indonesia": 72, "Matematika": 71, "IPAS": 75, "PJOK": 80, "Seni Rupa": 75, "Bahasa Inggris": 74, "Bahasa Jawa": 72, "Ke-NU": 70, "BTA": 73 } },
+                { "nama": "ALIFATUZ ZAHRA", "jumlah": 1379, "rank": 2, "nilai": { "Qur'an Hadist": 91, "Akidah Akhlak": 90, "Fikih": 98, "SKI": 95, "Bahasa Arab": 94, "Pendidikan Pancasila": 94, "Bahasa Indonesia": 86, "Matematika": 90, "IPAS": 93, "PJOK": 92, "Seni Rupa": 85, "Bahasa Inggris": 99, "Bahasa Jawa": 89, "Ke-NU": 83, "BTA": 100 } },
+                { "nama": "AXSA TRI AQILUGHOFAR", "jumlah": 1240, "rank": 11, "nilai": { "Qur'an Hadist": 80, "Akidah Akhlak": 80, "Fikih": 86, "SKI": 90, "Bahasa Arab": 90, "Pendidikan Pancasila": 90, "Bahasa Indonesia": 85, "Matematika": 87, "IPAS": 79, "PJOK": 85, "Seni Rupa": 75, "Bahasa Inggris": 82, "Bahasa Jawa": 80, "Ke-NU": 70, "BTA": 81 } },
+                { "nama": "FAYZA HURIYAH HUWAIDA", "jumlah": 1303, "rank": 9, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 87, "Fikih": 92, "SKI": 93, "Bahasa Arab": 89, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 86, "Matematika": 88, "IPAS": 84, "PJOK": 89, "Seni Rupa": 82, "Bahasa Inggris": 88, "Bahasa Jawa": 82, "Ke-NU": 75, "BTA": 92 } },
+                { "nama": "HAIDAR AHMAD PRASTYO", "jumlah": 1346, "rank": 7, "nilai": { "Qur'an Hadist": 90, "Akidah Akhlak": 89, "Fikih": 94, "SKI": 90, "Bahasa Arab": 89, "Pendidikan Pancasila": 90, "Bahasa Indonesia": 87, "Matematika": 91, "IPAS": 92, "PJOK": 89, "Seni Rupa": 85, "Bahasa Inggris": 91, "Bahasa Jawa": 91, "Ke-NU": 81, "BTA": 97 } },
+                { "nama": "ILHAM GHALIB AHNAF", "jumlah": 1145, "rank": 16, "nilai": { "Qur'an Hadist": 74, "Akidah Akhlak": 76, "Fikih": 82, "SKI": 76, "Bahasa Arab": 72, "Pendidikan Pancasila": 74, "Bahasa Indonesia": 75, "Matematika": 80, "IPAS": 80, "PJOK": 81, "Seni Rupa": 75, "Bahasa Inggris": 81, "Bahasa Jawa": 75, "Ke-NU": 70, "BTA": 74 } },
+                { "nama": "MARSYA RIZKA ANNAFI", "jumlah": 1246, "rank": 10, "nilai": { "Qur'an Hadist": 81, "Akidah Akhlak": 81, "Fikih": 83, "SKI": 90, "Bahasa Arab": 86, "Pendidikan Pancasila": 88, "Bahasa Indonesia": 82, "Matematika": 83, "IPAS": 85, "PJOK": 84, "Seni Rupa": 78, "Bahasa Inggris": 87, "Bahasa Jawa": 82, "Ke-NU": 74, "BTA": 82 } },
+                { "nama": "MOCHAMAD RISKY FIRMANSYAH", "jumlah": 1194, "rank": 14, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 82, "Fikih": 75, "SKI": 85, "Bahasa Arab": 81, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 76, "Matematika": 84, "IPAS": 85, "PJOK": 81, "Seni Rupa": 76, "Bahasa Inggris": 79, "Bahasa Jawa": 75, "Ke-NU": 73, "BTA": 84 } },
+                { "nama": "MUCHAMMAD SYIHAM SAJAYA", "jumlah": 1390, "rank": 1, "nilai": { "Qur'an Hadist": 92, "Akidah Akhlak": 92, "Fikih": 99, "SKI": 95, "Bahasa Arab": 95, "Pendidikan Pancasila": 93, "Bahasa Indonesia": 91, "Matematika": 91, "IPAS": 93, "PJOK": 86, "Seni Rupa": 88, "Bahasa Inggris": 92, "Bahasa Jawa": 93, "Ke-NU": 90, "BTA": 100 } },
+                { "nama": "MUHAMMAD ARVIN ARVARENDRA", "jumlah": 1215, "rank": 12, "nilai": { "Qur'an Hadist": 74, "Akidah Akhlak": 81, "Fikih": 82, "SKI": 89, "Bahasa Arab": 83, "Pendidikan Pancasila": 84, "Bahasa Indonesia": 77, "Matematika": 86, "IPAS": 83, "PJOK": 85, "Seni Rupa": 76, "Bahasa Inggris": 82, "Bahasa Jawa": 76, "Ke-NU": 78, "BTA": 79 } },
+                { "nama": "MUHAMMAD WAID DANIEL WAFIE", "jumlah": 1357, "rank": 5, "nilai": { "Qur'an Hadist": 86, "Akidah Akhlak": 89, "Fikih": 96, "SKI": 93, "Bahasa Arab": 90, "Pendidikan Pancasila": 91, "Bahasa Indonesia": 81, "Matematika": 91, "IPAS": 89, "PJOK": 89, "Seni Rupa": 85, "Bahasa Inggris": 99, "Bahasa Jawa": 92, "Ke-NU": 86, "BTA": 100 } },
+                { "nama": "NUZUULA SHOYYIBIR ROCHAMAAT", "jumlah": 1318, "rank": 8, "nilai": { "Qur'an Hadist": 88, "Akidah Akhlak": 88, "Fikih": 94, "SKI": 94, "Bahasa Arab": 88, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 79, "Matematika": 88, "IPAS": 87, "PJOK": 87, "Seni Rupa": 80, "Bahasa Inggris": 91, "Bahasa Jawa": 87, "Ke-NU": 75, "BTA": 100 } },
+                { "nama": "RIYADH ZAFRAN UTOMO", "jumlah": 1374, "rank": 3, "nilai": { "Qur'an Hadist": 97, "Akidah Akhlak": 86, "Fikih": 98, "SKI": 95, "Bahasa Arab": 95, "Pendidikan Pancasila": 93, "Bahasa Indonesia": 90, "Matematika": 96, "IPAS": 95, "PJOK": 88, "Seni Rupa": 83, "Bahasa Inggris": 97, "Bahasa Jawa": 87, "Ke-NU": 75, "BTA": 99 } },
+                { "nama": "TAWAKHKHADA GHOZIRO HAWA AL MUAYYAD", "jumlah": 1212, "rank": 13, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 80, "Fikih": 77, "SKI": 85, "Bahasa Arab": 86, "Pendidikan Pancasila": 85, "Bahasa Indonesia": 77, "Matematika": 85, "IPAS": 81, "PJOK": 81, "Seni Rupa": 77, "Bahasa Inggris": 82, "Bahasa Jawa": 77, "Ke-NU": 70, "BTA": 92 } },
+                { "nama": "ZUYYINA HAYYIN MAYUWIYYA", "jumlah": 1367, "rank": 4, "nilai": { "Qur'an Hadist": 92, "Akidah Akhlak": 86, "Fikih": 98, "SKI": 96, "Bahasa Arab": 94, "Pendidikan Pancasila": 93, "Bahasa Indonesia": 91, "Matematika": 88, "IPAS": 93, "PJOK": 88, "Seni Rupa": 86, "Bahasa Inggris": 88, "Bahasa Jawa": 89, "Ke-NU": 85, "BTA": 100 } }
+            ],
+            "Kelas 5": [
+                { "nama": "AHMAD ADAM AL FATIH", "jumlah": 1157, "rank": 21, "nilai": { "Qur'an Hadist": 70, "Akidah Akhlak": 73, "Fikih": 74, "SKI": 83, "Bahasa Arab": 79, "Pendidikan Pancasila": 77, "Bahasa Indonesia": 78, "Matematika": 72, "IPAS": 78, "PJOK": 80, "Seni Rupa": 78, "Bahasa Inggris": 78, "Bahasa Jawa": 77, "Ke-NU": 85, "BTA": 75 } },
+                { "nama": "AHMAD FAHRIS SETIAWAN", "jumlah": 1123, "rank": 25, "nilai": { "Qur'an Hadist": 70, "Akidah Akhlak": 70, "Fikih": 73, "SKI": 75, "Bahasa Arab": 73, "Pendidikan Pancasila": 76, "Bahasa Indonesia": 76, "Matematika": 73, "IPAS": 76, "PJOK": 78, "Seni Rupa": 77, "Bahasa Inggris": 77, "Bahasa Jawa": 78, "Ke-NU": 76, "BTA": 75 } },
+                { "nama": "ALBY FACHRY DAMITSUZZAKY", "jumlah": 1238, "rank": 12, "nilai": { "Qur'an Hadist": 84, "Akidah Akhlak": 86, "Fikih": 78, "SKI": 84, "Bahasa Arab": 79, "Pendidikan Pancasila": 83, "Bahasa Indonesia": 84, "Matematika": 85, "IPAS": 81, "PJOK": 80, "Seni Rupa": 84, "Bahasa Inggris": 81, "Bahasa Jawa": 89, "Ke-NU": 85, "BTA": 75 } },
+                { "nama": "ANFAS MESRAN MARTA", "jumlah": 1144, "rank": 23, "nilai": { "Qur'an Hadist": 75, "Akidah Akhlak": 79, "Fikih": 73, "SKI": 75, "Bahasa Arab": 77, "Pendidikan Pancasila": 75, "Bahasa Indonesia": 76, "Matematika": 73, "IPAS": 76, "PJOK": 80, "Seni Rupa": 76, "Bahasa Inggris": 76, "Bahasa Jawa": 78, "Ke-NU": 80, "BTA": 75 } },
+                { "nama": "AZIVA KHANIFIYYAH AMINATA", "jumlah": 1220, "rank": 17, "nilai": { "Qur'an Hadist": 80, "Akidah Akhlak": 85, "Fikih": 84, "SKI": 84, "Bahasa Arab": 78, "Pendidikan Pancasila": 79, "Bahasa Indonesia": 78, "Matematika": 77, "IPAS": 79, "PJOK": 83, "Seni Rupa": 79, "Bahasa Inggris": 80, "Bahasa Jawa": 79, "Ke-NU": 87, "BTA": 88 } },
+                { "nama": "DANUKUSUMA AHMAD HABIBURRAHMAN", "jumlah": 1270, "rank": 8, "nilai": { "Qur'an Hadist": 83, "Akidah Akhlak": 89, "Fikih": 88, "SKI": 90, "Bahasa Arab": 84, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 82, "Matematika": 76, "IPAS": 88, "PJOK": 84, "Seni Rupa": 84, "Bahasa Inggris": 85, "Bahasa Jawa": 84, "Ke-NU": 93, "BTA": 80 } },
+                { "nama": "GUSTAV KAFFA VARESZY", "jumlah": 1196, "rank": 19, "nilai": { "Qur'an Hadist": 83, "Akidah Akhlak": 78, "Fikih": 78, "SKI": 85, "Bahasa Arab": 79, "Pendidikan Pancasila": 78, "Bahasa Indonesia": 77, "Matematika": 79, "IPAS": 78, "PJOK": 81, "Seni Rupa": 79, "Bahasa Inggris": 79, "Bahasa Jawa": 83, "Ke-NU": 84, "BTA": 75 } },
+                { "nama": "INNA CITRA WULANDARI", "jumlah": 1204, "rank": 18, "nilai": { "Qur'an Hadist": 75, "Akidah Akhlak": 82, "Fikih": 78, "SKI": 81, "Bahasa Arab": 78, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 78, "Matematika": 79, "IPAS": 80, "PJOK": 81, "Seni Rupa": 79, "Bahasa Inggris": 80, "Bahasa Jawa": 85, "Ke-NU": 84, "BTA": 83 } },
+                { "nama": "LINANDA NUR AISYAH", "jumlah": 1189, "rank": 20, "nilai": { "Qur'an Hadist": 73, "Akidah Akhlak": 80, "Fikih": 76, "SKI": 79, "Bahasa Arab": 79, "Pendidikan Pancasila": 79, "Bahasa Indonesia": 79, "Matematika": 76, "IPAS": 79, "PJOK": 81, "Seni Rupa": 78, "Bahasa Inggris": 81, "Bahasa Jawa": 81, "Ke-NU": 85, "BTA": 83 } },
+                { "nama": "MAYYALAH TA'AFFUFA", "jumlah": 1330, "rank": 4, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 88, "Fikih": 95, "SKI": 91, "Bahasa Arab": 85, "Pendidikan Pancasila": 86, "Bahasa Indonesia": 89, "Matematika": 87, "IPAS": 86, "PJOK": 84, "Seni Rupa": 87, "Bahasa Inggris": 93, "Bahasa Jawa": 87, "Ke-NU": 94, "BTA": 100 } },
+                { "nama": "MUHAMMAD AKBAR NURDAFA", "jumlah": 1227, "rank": 14, "nilai": { "Qur'an Hadist": 79, "Akidah Akhlak": 83, "Fikih": 79, "SKI": 85, "Bahasa Arab": 82, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 78, "Matematika": 82, "IPAS": 81, "PJOK": 81, "Seni Rupa": 79, "Bahasa Inggris": 77, "Bahasa Jawa": 86, "Ke-NU": 89, "BTA": 85 } },
+                { "nama": "MUHAMMAD ALKAFI HIDAYAT", "jumlah": 1439, "rank": 1, "nilai": { "Qur'an Hadist": 89, "Akidah Akhlak": 96, "Fikih": 99, "SKI": 96, "Bahasa Arab": 93, "Pendidikan Pancasila": 98, "Bahasa Indonesia": 98, "Matematika": 94, "IPAS": 99, "PJOK": 91, "Seni Rupa": 99, "Bahasa Inggris": 97, "Bahasa Jawa": 95, "Ke-NU": 95, "BTA": 100 } },
+                { "nama": "MUHAMMAD ALWI ALFARIKH", "jumlah": 1369, "rank": 2, "nilai": { "Qur'an Hadist": 89, "Akidah Akhlak": 87, "Fikih": 94, "SKI": 90, "Bahasa Arab": 90, "Pendidikan Pancasila": 93, "Bahasa Indonesia": 92, "Matematika": 85, "IPAS": 91, "PJOK": 87, "Seni Rupa": 91, "Bahasa Inggris": 93, "Bahasa Jawa": 93, "Ke-NU": 94, "BTA": 100 } },
+                { "nama": "MUHAMMAD FATHAH APRILIANDI", "jumlah": 1155, "rank": 22, "nilai": { "Qur'an Hadist": 75, "Akidah Akhlak": 75, "Fikih": 75, "SKI": 78, "Bahasa Arab": 74, "Pendidikan Pancasila": 79, "Bahasa Indonesia": 77, "Matematika": 73, "IPAS": 78, "PJOK": 79, "Seni Rupa": 79, "Bahasa Inggris": 78, "Bahasa Jawa": 79, "Ke-NU": 81, "BTA": 75 } },
+                { "nama": "MUHAMMAD FATIR KHOIRUL MUNA", "jumlah": 1322, "rank": 5, "nilai": { "Qur'an Hadist": 81, "Akidah Akhlak": 90, "Fikih": 86, "SKI": 91, "Bahasa Arab": 91, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 91, "Matematika": 85, "IPAS": 84, "PJOK": 81, "Seni Rupa": 95, "Bahasa Inggris": 90, "Bahasa Jawa": 85, "Ke-NU": 95, "BTA": 85 } },
+                { "nama": "MUHAMMAD NUR HIDAYAT", "jumlah": 770, "rank": 26, "nilai": { "Qur'an Hadist": 50, "Akidah Akhlak": 50, "Fikih": 50, "SKI": 50, "Bahasa Arab": 57, "Pendidikan Pancasila": 50, "Bahasa Indonesia": 50, "Matematika": 50, "IPAS": 50, "PJOK": 63, "Seni Rupa": 50, "Bahasa Inggris": 50, "Bahasa Jawa": 50, "Ke-NU": 50, "BTA": 50 } },
+                { "nama": "MUHAMMAD RAYYAN HAQ", "jumlah": 1125, "rank": 24, "nilai": { "Qur'an Hadist": 70, "Akidah Akhlak": 70, "Fikih": 73, "SKI": 78, "Bahasa Arab": 74, "Pendidikan Pancasila": 73, "Bahasa Indonesia": 73, "Matematika": 73, "IPAS": 75, "PJOK": 79, "Seni Rupa": 76, "Bahasa Inggris": 76, "Bahasa Jawa": 76, "Ke-NU": 84, "BTA": 75 } },
+                { "nama": "MUKHAMMAD KAVIAN MUKHTAMALIN", "jumlah": 1241, "rank": 11, "nilai": { "Qur'an Hadist": 83, "Akidah Akhlak": 82, "F5ikih": 85, "SKI": 89, "Bahasa Arab": 80, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 84, "Matematika": 75, "IPAS": 79, "PJOK": 79, "Seni Rupa": 78, "Bahasa Inggris": 80, "Bahasa Jawa": 86, "Ke-NU": 92, "BTA": 88 } },
+                { "nama": "NURNA MAGHFIROH IFTITAHUL AFIDA", "jumlah": 1287, "rank": 7, "nilai": { "Qur'an Hadist": 83, "Akidah Akhlak": 88, "Fikih": 89, "SKI": 89, "Bahasa Arab": 79, "Pendidikan Pancasila": 85, "Bahasa Indonesia": 79, "Matematika": 79, "IPAS": 88, "PJOK": 81, "Seni Rupa": 88, "Bahasa Inggris": 90, "Bahasa Jawa": 89, "Ke-NU": 85, "BTA": 95 } },
+                { "nama": "PUJI RAHAYU MUHIMMATUL IZZAH", "jumlah": 1230, "rank": 13, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 85, "Fikih": 78, "SKI": 86, "Bahasa Arab": 78, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 88, "Matematika": 77, "IPAS": 81, "PJOK": 84, "Seni Rupa": 80, "Bahasa Inggris": 79, "Bahasa Jawa": 89, "Ke-NU": 84, "BTA": 83 } },
+                { "nama": "REZA NUR LELA", "jumlah": 1226, "rank": 15, "nilai": { "Qur'an Hadist": 78, "Akidah Akhlak": 79, "Fikih": 80, "SKI": 82, "Bahasa Arab": 81, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 79, "Matematika": 81, "IPAS": 81, "PJOK": 81, "Seni Rupa": 80, "Bahasa Inggris": 79, "Bahasa Jawa": 88, "Ke-NU": 87, "BTA": 90 } },
+                { "nama": "RIVDA JUMMAALA BILBIRR", "jumlah": 1221, "rank": 16, "nilai": { "Qur'an Hadist": 77, "Akidah Akhlak": 80, "Fikih": 87, "SKI": 83, "Bahasa Arab": 81, "Pendidikan Pancasila": 80, "Bahasa Indonesia": 78, "Matematika": 76, "IPAS": 80, "PJOK": 81, "Seni Rupa": 79, "Bahasa Inggris": 79, "Bahasa Jawa": 80, "Ke-NU": 85, "BTA": 95 } },
+                { "nama": "SYAFANA SHOVI SANIYA", "jumlah": 1246, "rank": 10, "nilai": { "Qur'an Hadist": 80, "Akidah Akhlak": 80, "Fikih": 87, "SKI": 83, "Bahasa Arab": 82, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 78, "Matematika": 84, "IPAS": 81, "PJOK": 81, "Seni Rupa": 85, "Bahasa Inggris": 80, "Bahasa Jawa": 87, "Ke-NU": 89, "BTA": 88 } },
+                { "nama": "TUHMADU KHULUQI", "jumlah": 1348, "rank": 3, "nilai": { "Qur'an Hadist": 83, "Akidah Akhlak": 84, "Fikih": 87, "SKI": 93, "Bahasa Arab": 90, "Pendidikan Pancasila": 92, "Bahasa Indonesia": 89, "Matematika": 85, "IPAS": 88, "PJOK": 82, "Seni Rupa": 93, "Bahasa Inggris": 91, "Bahasa Jawa": 96, "Ke-NU": 95, "BTA": 100 } },
+                { "nama": "VINDA ANATASYA PUTRI", "jumlah": 1260, "rank": 9, "nilai": { "Qur'an Hadist": 79, "Akidah Akhlak": 78, "Fikih": 85, "SKI": 83, "Bahasa Arab": 79, "Pendidikan Pancasila": 81, "Bahasa Indonesia": 83, "Matematika": 83, "IPAS": 82, "PJOK": 81, "Seni Rupa": 85, "Bahasa Inggris": 89, "Bahasa Jawa": 94, "Ke-NU": 85, "BTA": 93 } },
+                { "nama": "ZAHIRA KHAYATI LUTFIAH", "jumlah": 1309, "rank": 6, "nilai": { "Qur'an Hadist": 81, "Akidah Akhlak": 83, "Fikih": 81, "SKI": 87, "Bahasa Arab": 83, "Pendidikan Pancasila": 88, "Bahasa Indonesia": 84, "Matematika": 91, "IPAS": 82, "PJOK": 82, "Seni Rupa": 88, "Bahasa Inggris": 93, "Bahasa Jawa": 93, "Ke-NU": 93, "BTA": 100 } }
+            ]
+        };
+
+        // Fungsi Ganti Tab Menu
+        function switchTab(mode) {
+            const btnCari = document.getElementById('tab-cari');
+            const btnRank = document.getElementById('tab-ranking');
+            const panelCari = document.getElementById('panel-cari');
+            const panelRank = document.getElementById('panel-ranking');
+
+            // Sembunyikan semua output
+            document.getElementById('hasil-container').classList.add('hidden');
+            document.getElementById('ranking-container').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+
+            if (mode === 'cari') {
+                btnCari.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-semibold text-sm transition-all bg-white text-green-700 shadow-sm";
+                btnRank.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-semibold text-sm transition-all text-green-700 hover:bg-white/50";
+                panelCari.style.display = 'block';
+                panelRank.style.display = 'none';
+            } else {
+                btnRank.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-semibold text-sm transition-all bg-white text-green-700 shadow-sm";
+                btnCari.className = "flex-1 py-2.5 px-4 rounded-xl font-fun font-semibold text-sm transition-all text-green-700 hover:bg-white/50";
+                panelRank.style.display = 'block';
+                panelCari.style.display = 'none';
+                document.getElementById('select-kelas-ranking').value = "";
+            }
+        }
+
+        // Dropdown nama berdasarkan kelas (Individu)
+        function updateDaftarNama() {
+            const kelasSelected = document.getElementById('select-kelas').value;
+            const selectNama = document.getElementById('select-nama');
+            selectNama.innerHTML = '';
+
+            if (!kelasSelected) {
+                selectNama.disabled = true;
+                selectNama.className = "w-full bg-gray-50 border-2 border-gray-200 text-gray-400 py-3 px-4 rounded-2xl focus:outline-none font-medium cursor-not-allowed transition-all";
+                const opt = document.createElement('option');
+                opt.text = "-- Pilih Kelas Terlebih Dahulu --";
+                selectNama.add(opt);
+                return;
+            }
+
+            selectNama.disabled = false;
+            selectNama.className = "w-full bg-green-50 border-2 border-green-200 text-gray-700 py-3 px-4 rounded-2xl focus:outline-none focus:border-green-500 font-medium cursor-pointer transition-all";
+
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = "";
+            defaultOpt.text = "-- Pilih Nama Kamu --";
+            selectNama.add(defaultOpt);
+
+            databaseSiswa[kelasSelected].forEach(siswa => {
+                const opt = document.createElement('option');
+                opt.value = siswa.nama;
+                opt.text = siswa.nama;
+                selectNama.add(opt);
+            });
+        }
+
+        // Tampilkan Nilai Individu
+        function tampilkanNilai() {
+            const kelas = document.getElementById('select-kelas').value;
+            const nama = document.getElementById('select-nama').value;
+
+            if (!kelas || !nama) {
+                alert("Ups! Tolong pilih Kelas and Nama siswa dulu ya. 😊");
+                return;
+            }
+
+            const dataSiswa = databaseSiswa[kelas].find(s => s.nama === nama);
+
+            if (dataSiswa) {
+                document.getElementById('empty-state').classList.add('hidden');
+                const container = document.getElementById('hasil-container');
+                container.classList.remove('hidden');
+
+                document.getElementById('badge-kelas').innerText = kelas;
+                document.getElementById('hasil-nama').innerText = dataSiswa.nama;
+                document.getElementById('hasil-jumlah').innerText = dataSiswa.jumlah;
+                document.getElementById('hasil-rank').innerText = "#" + dataSiswa.rank;
+
+                const wrapperNilai = document.getElementById('wrapper-nilai');
+                wrapperNilai.innerHTML = '';
+
+                for (const [mapel, nilai] of Object.entries(dataSiswa.nilai)) {
+                    // REVISI LOGIKA: Merah jika nilai MURNI DI BAWAH 70 (< 70)
+                    const warnaNilai = nilai < 70 ? 'text-red-500' : 'text-green-600';
+                    const borderCard = nilai < 70 ? 'border-red-100' : 'border-gray-100';
+                    
+                    wrapperNilai.innerHTML += `
+                        <div class="bg-stone-50 p-4 rounded-2xl border ${borderCard} flex justify-between items-center shadow-sm">
+                            <span class="text-xs font-bold text-gray-600 max-w-[70%]">${mapel}</span>
+                            <span class="text-xl font-extrabold ${warnaNilai} font-fun">${nilai}</span>
+                        </div>
+                    `;
+                }
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Menampilkan Semua Ranking per Kelas
+        function tampilkanSemuaRanking() {
+            const kelas = document.getElementById('select-kelas-ranking').value;
+            const container = document.getElementById('ranking-container');
+            const tbody = document.getElementById('tabel-ranking-body');
+
+            if (!kelas) {
+                container.classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('empty-state').classList.add('hidden');
+            container.classList.remove('hidden');
+            document.getElementById('judul-tabel-ranking').innerText = `👑 Papan Peringkat Seluruh Siswa - ${kelas}`;
+            
+            tbody.innerHTML = '';
+
+            const siswaUrut = [...databaseSiswa[kelas]].sort((a, b) => a.rank - b.rank);
+
+            siswaUrut.forEach(siswa => {
+                let badgeRank = `<span class="font-fun font-bold text-gray-700">#${siswa.rank}</span>`;
+                let bgRow = "hover:bg-green-50/50 transition-all";
+
+                if (siswa.rank === 1) {
+                    badgeRank = `<span class="inline-block bg-yellow-400 text-yellow-950 text-xs font-bold px-2.5 py-1 rounded-full font-fun shadow-sm">🥇 Juara 1</span>`;
+                    bgRow = "bg-yellow-50/70 hover:bg-yellow-50 font-semibold";
+                } else if (siswa.rank === 2) {
+                    badgeRank = `<span class="inline-block bg-slate-300 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-full font-fun shadow-sm">🥈 Rank 2</span>`;
+                } else if (siswa.rank === 3) {
+                    badgeRank = `<span class="inline-block bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-full font-fun shadow-sm">🥉 Rank 3</span>`;
+                }
+
+                const baris = `
+                    <tr class="${bgRow}">
+                        <td class="py-3 px-4 text-center">${badgeRank}</td>
+                        <td class="py-3 px-4 uppercase tracking-wide text-gray-800">${siswa.nama}</td>
+                        <td class="py-3 px-4 text-center font-fun font-bold text-emerald-600 text-base">${siswa.jumlah}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += baris;
+            });
+        }
+
+        function resetPencarian() {
+            document.getElementById('select-kelas').value = "";
+            updateDaftarNama();
+            document.getElementById('hasil-container').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
